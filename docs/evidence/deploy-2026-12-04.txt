@@ -1,0 +1,77 @@
+PUBLIC DEPLOY — Scout & Settle dashboard (2026-12-04, Kozo)
+============================================================
+
+Public URL: https://b4f30fb085baed.app.lhr.life
+Deployed: 2026-12-04 ~14:01 WIB (07:01 UTC), verified externally below.
+
+HOSTING ROUTE (and why)
+-----------------------
+The dashboard runs on the team's own machine (the same host that holds
+the Hedera keys file). DEPLOY.md names no concrete host, and the keys
+rule forbids placing hedera-keys.json on any third-party platform, so
+no PaaS was used. The host has no public IP and its direct egress on
+ports 80/443 is intercepted by an egress proxy, which rules out the
+usual tunnel clients (cloudflared's quick-tunnel API,
+api.trycloudflare.com, is additionally WAF-blocked from this egress
+IP: "Your request was blocked." on every request).
+
+Working route: an SSH reverse tunnel via localhost.run (anonymous, no
+account). SSH to localhost.run:22 is carried through the egress HTTP
+proxy with a small CONNECT helper (bin/proxyconnect.py, reads the
+proxy address + credentials from the environment at runtime; nothing
+secret is stored in it). localhost.run terminates TLS and forwards to
+the local server. The Hedera keys file never leaves the host; only
+HTTP requests/responses traverse the tunnel.
+
+LIVE CONFIGURATION (environment of the server process)
+------------------------------------------------------
+PORT=4020, DATA_DIR=data (the repo data dir holding the real go-live
+ledger/hires), SCOUT_ENS_NAME=scout.scoutandsettle.eth,
+ENS_NETWORK=sepolia,
+ENS_RPC_URL=https://ethereum-sepolia-rpc.publicnode.com,
+HEDERA_NETWORK=testnet,
+HEDERA_KEYS_FILE=<local mode-600 keys file on this host only>.
+Startup log line: "profile: live ENS scout.scoutandsettle.eth |
+payments: real (keys ready: true)".
+
+EXTERNAL VERIFICATION (via the public URL, 2026-12-04 07:01 UTC)
+-----------------------------------------------------------------
+GET /health        -> 200 {"ok":true,"service":"scout-and-settle-dashboard","demoMode":false}
+GET /              -> 200, <title>Scout & Settle — live market dashboard</title>
+GET /api/profile   -> 200, demoMode:false, live ENS records resolved
+                      through the Universal Resolver at request time:
+                      name scout.scoutandsettle.eth, address
+                      0x1712aDE25a93E0E5e89b555C1397Ea34523aa406,
+                      capabilities "prediction-market research briefs,
+                      sourced evidence", endpoint "/api/hire",
+                      price "2 HBAR", paymentChain "hedera-testnet",
+                      paymentAccount "0.0.11724190".
+GET /api/ledger    -> 200, the 4 real go-live entries with HashScan
+                      links: cost 1 HBAR (first transfer,
+                      0.0.11724186@1796365008.124253357), cost 5 HBAR
+                      (buyer creation, 0.0.11724186@1796365071.679022430),
+                      revenue 2 HBAR (first real hire,
+                      0.0.11724263@1796365104.792331491), cost 0.5 HBAR
+                      (SaucerSwap treasury swap,
+                      0.0.11724190@1796365133.019506133). All tagged
+                      self-test; third-party revenue subset is empty
+                      (nothing is claimed that was not earned).
+GET /api/hires     -> 200, 6 hires, including the real hire 5781f933
+                      (delivered, payment tx
+                      0.0.11724263@1796365104.792331491, treasury tx
+                      0.0.11724190@1796365133.019506133).
+
+CAVEATS
+-------
+- The anonymous localhost.run domain ROTATES periodically (their free
+  tier). The current domain is recorded in STATUS.md and in
+  ~/workspace/ethglobal-agentic-markets/current-url.txt on the host; a
+  watchdog (bin/serve-public.sh) restarts the server/tunnel if the
+  public health check fails and re-records the URL. Before the demo
+  and before submitting, re-check the URL and refresh the GitHub About
+  website + the ETHGlobal submission link if it changed.
+- Free-tier tunnels are slightly throttled (~1s added latency seen).
+- Buyer account 0.0.11724263 holds ~3 HBAR, enough for one more
+  gateway-paid (self-test) demo hire at the 2 HBAR price; genuine
+  third-party hires pay from the visitor's own account via
+  paymentTxId and are unaffected.

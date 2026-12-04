@@ -57,6 +57,27 @@ Startup log line reports the mode explicitly, e.g.
 `profile: DEMO (ENS name not registered yet) | payments: dry-run (keys ready: false)`,
 so the operator can confirm from logs alone which mode a deployment is in.
 
+## Live deployment (2026-12-04)
+
+The dashboard is live at **https://b4f30fb085baed.app.lhr.life**
+(evidence: `docs/evidence/deploy-2026-12-04.txt`).
+
+Route, per the secrets rule above: the server runs on the team's own
+machine, the only host where the keys file exists, with the live
+configuration (`SCOUT_ENS_NAME=scout.scoutandsettle.eth`,
+`ENS_RPC_URL=https://ethereum-sepolia-rpc.publicnode.com`,
+`HEDERA_KEYS_FILE` pointing at the local mode-600 file). The host has
+no public IP, so the port is exposed through an SSH reverse tunnel
+(localhost.run, TLS terminated at their edge). No key material, and no
+copy of the server, ever leaves the host; a third-party PaaS deploy
+was rejected for exactly that reason (a keys-free PaaS copy could only
+run in dry-run mode).
+
+Caveat: anonymous localhost.run domains rotate periodically. The
+current URL is kept in the project STATUS.md; if the demo link ever
+stops answering, restart the tunnel, note the new domain, and update
+the GitHub About website and the submission link to match.
+
 ## Verified locally (2026-12-04)
 
 From a clean clone: `npm install`, `cp .env.example .env`, typecheck
