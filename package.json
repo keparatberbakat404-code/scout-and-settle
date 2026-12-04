@@ -9,6 +9,7 @@
   "scripts": {
     "test:ens": "tsx scripts/check-ens.ts",
     "register:ens": "tsx scripts/register-ens.ts",
+    "register:ens:v2": "tsx scripts/register-ens-v2.ts",
     "typecheck": "tsc --noEmit",
     "check:uniswap": "tsx scripts/check-uniswap.ts",
     "test:uniswap": "tsx test/uniswap.test.ts",

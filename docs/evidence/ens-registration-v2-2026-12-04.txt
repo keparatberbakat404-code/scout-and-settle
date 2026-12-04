@@ -1,0 +1,75 @@
+ENS registration evidence, Scout & Settle, 2026-12-04 (Sepolia)
+==============================================================
+
+Route change: the legacy ENSv1 registration path on Sepolia is dead.
+The legacy ETHRegistrarController 0xfb3cE5D01e0f33f41DbB39035dB9745962F1f968
+is not an authorized controller on the Sepolia BaseRegistrar
+(controllers() == false, verified on-chain), so its register() reverted
+after a successful commit (legacy commit tx
+0x7b03dc0d425300d28829f9d54d81609ad76b6e317751b545b6d537bb0e89cd44,
+register reverted, only commit gas spent). ENS Docs list the v1 stack
+as "Sepolia (Legacy)"; new registrations use ENSv2. Registration was
+executed via scripts/register-ens-v2.ts (npm run register:ens:v2).
+
+ENSv2 deployments used (ENS Docs deployments page, sources verified
+on Sourcify):
+  ETHRegistrar            0xf633e7fc17e2bbe0d0965d18ec1821dcb754a3d3
+  ETHRegistry             0xd4ebcbbdf463c9c45784603db0ddd499bc44a8b4
+  VerifiableFactory       0xda70306c98e97ece36f997a21368e53298572991
+  UserRegistry impl       0x9bd8a88719068d09ecee662f36c0e3856708366a
+  PermissionedResolver    0x115eb53f0c60696633855f90b138178fb40b2b2c
+  MockUSDC (rent payment) 0x240b0316df57887dbbe58b586508b19e633a14aa
+
+Our deployed proxies (VerifiableFactory, owned by the build wallet
+0x054392e8A164586cA3842910A90B7FD18f86d279):
+  subregistry (UserRegistry)     0x446AE659a225a558981f6d9369c5b0CB5A99f9EC
+  resolver (PermissionedResolver) 0x8D0d42Da2A1280523830BB6cB6A0F45417D855B4
+
+Rent: 8.000021 MockUSDC for 1 year (premium 0), paid from a
+permissionless mint of 100 MockUSDC. No ETH was spent on rent.
+
+Transactions (Sepolia):
+  mint MockUSDC            0x2608efa51df56396f0b5b6a85aaabdf6ff8dfe8954e245a57ef47c579bbcf9ff
+  deploy UserRegistry      0x47f0e1281e1e9a0da834bed6b57cfa2d32a41777f46ad8a597439466818ac25b
+  deploy resolver          0xaa98acf0262127572e6b359d227d9a7cad9c274b47e0817052fda5cc91daf495
+  subregistry setParent    0x20723e9b0ef9a8d23cfe208f3202f6249d6fef2ed2f04940dbd99de22dd170cb
+  approve MockUSDC         0x7cd809cc11cd205a7a005c96ed6f56e6cd73e45632cfa9353827a34717356945
+  commit (v2)              0xc93e610207fe4ab57e2cbdd4af4c00b366e009078bb688b459d3fe1fd761eb76
+  register scoutandsettle.eth (1y, ENSv2)
+                           0x56e86244079fdddc339a5b8c3d69a25c68a71318747b985061fd0e1592ef7689
+  register scout subname   0x5f55a665f177a4aa8accb5905bf50898312dff70030ac4e4dae8796d0cb88b35
+  setAddress (coin 60)     0x101c975702437c4d85b9f8d70aa2432e0a98a9872c057b02bed96bdc6af59cd5
+  setText description      0xe97ca1dbcedc6c4156031ec5fc2eb51920725ffc725442bc0f9ac27e2d924b15
+  setText agent.capabilities
+                           0x551ea10904399fb50034dc1d46154ad74eef6b5c99e00677a3fd6a9c38057734
+  setText agent.endpoint   0xe9cd5062b5d661c37ba6720bb8cbb1a00a5132e88353d18ed1d42182181deeb2
+  setText agent.price      0xe58204ef8a3b998c668e237b1efe328a7bbce4dcb45afd48ebd3e4681e306c69
+  setText agent.payment.chain
+                           0x02fa8cf9da960148e6da7dd206526e513ceb755aad683d9e1c30b8d108b44cd0
+  setText agent.payment.account
+                           0x3647cbaf012302e15b88a32436960bd3dda9f314db415ad48428cf6525eb5cc5
+
+On-chain check: ETHRegistry.getResolver("scoutandsettle") = our
+resolver proxy; getSubregistry("scoutandsettle") = our UserRegistry
+proxy.
+
+Live resolution through the project's own discovery module
+(src/ens/discovery.ts, viem -> Universal Resolver), run at the end of
+the registration script:
+{
+  "name": "scout.scoutandsettle.eth",
+  "address": "0x1712aDE25a93E0E5e89b555C1397Ea34523aa406",
+  "description": "Sells sourced evidence briefs on live prediction-market questions.",
+  "url": null,
+  "avatar": null,
+  "capabilities": "prediction-market research briefs, sourced evidence",
+  "endpoint": "/api/hire",
+  "price": "2 HBAR",
+  "paymentChain": "hedera-testnet",
+  "paymentAccount": "0.0.11724190",
+  "registry": null
+}
+
+Build wallet Sepolia ETH: 0.05 at start, 0.049983800925062902 after
+the full flow (legacy failed commit + all v2 gas). Rent was paid in
+minted MockUSDC, not ETH.
