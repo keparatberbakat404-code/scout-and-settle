@@ -178,24 +178,32 @@ Hedera tracks; revenue must be genuinely third-party):
 ### Hedera payment gateway
 
 - Gateway: **`src/hedera/payments.ts`**
-  - `PaymentGateway` interface (line 52): `pay(req) → PaymentReceipt`.
-  - `DryRunPaymentGateway` (line 72): used while keys are unprovisioned;
+  - `PaymentGateway` interface (line 57): `pay(req) → PaymentReceipt`.
+  - `DryRunPaymentGateway` (line 77): used while keys are unprovisioned;
     receipts are labelled `dry-run:<uuid>` with `explorerUrl: null` (a
     HashScan link is never fabricated).
-  - `createPaymentGateway(config)` (line 98): returns the dry-run
-    gateway until keys are provisioned; a provisioned config throws
-    loudly until the Agent Kit signing layer is wired, rather than
-    faking a payment.
-  - `verifyIncomingPayment(...)` (line 168) and
-    `matchIncomingPayment(...)` (line 132): mirror-node verification of
+  - `AgentKitPaymentGateway` (line 104): the live gateway. Signs and
+    submits real HBAR transfers through the Hedera Agent Kit, with the
+    signing layer isolated in `src/hedera/signing.ts` (the only module
+    that touches key material).
+  - `createPaymentGateway(config)` (line 146): returns the
+    `AgentKitPaymentGateway` when keys are provisioned, and the
+    dry-run gateway only when they are not.
+  - `verifyIncomingPayment(...)` (line 213) and
+    `matchIncomingPayment(...)` (line 177): mirror-node verification of
     a claimed payment transaction. This is the **only** route to a
     `third-party` ledger tag.
-- Accounts and config: `src/hedera/accounts.ts` (public registry of the
-  operator `0.0.11695471` and scout `0.0.11695960` testnet accounts,
-  keys-presence flag only; keys themselves are never in the repo).
+- Accounts and config: `src/hedera/accounts.ts` (public registry of
+  the operative agent accounts the app signs with: operator
+  `0.0.11724186` and scout `0.0.11724190` on testnet; keys live in the
+  local mode-600 keys file and are never in the repo. The same file
+  also lists Tama's personal portal accounts `0.0.11695471` and
+  `0.0.11695960`, explicitly labelled unused: the app never signs
+  with them and their keys never left his portal).
   Key-free mirror reads: `src/hedera/mirror.ts`. Live check:
   `scripts/check-hedera.ts`; evidence:
-  `docs/evidence/hedera-check-2026-12-04.txt`.
+  `docs/evidence/hedera-check-2026-12-04.txt` and
+  `docs/evidence/hedera-go-live-2026-12-04.txt`.
 
 ### SaucerSwap treasury tool
 
@@ -239,15 +247,47 @@ Hedera tracks; revenue must be genuinely third-party):
 
 ## Status
 
-Built and verified in dry-run mode during the event window: ENS
-discovery (live), Uniswap client (live quote + calldata), Hedera
-accounts (mirror-verified, 1,000 testnet HBAR each), payment gateway,
-hire flow, brief production (real LLM brief over live evidence),
-SaucerSwap treasury tool (live quote verified), dashboard. Signing is
-deliberately isolated behind the keys-presence flag until the Hedera
-keys are provisioned on the signing host; the remaining steps (key
-provisioning, first real transfer, ENS registration, public deploy) are
-tracked outside this repo in the team workspace.
+Live on Hedera testnet, with real signing, as of 2026-12-04:
+
+- **Keys provisioned and signing wired.** The agent accounts
+  (operator `0.0.11724186`, scout `0.0.11724190`) were generated
+  locally, funded with 50 testnet HBAR each, and sign through
+  `AgentKitPaymentGateway` (`src/hedera/payments.ts`) with key
+  material isolated in `src/hedera/signing.ts`. Keys live only in a
+  mode-600 file on the signing host, outside this repo.
+- **First real transfer:** operator to scout, 1 HBAR,
+  [tx 0.0.11724186@1796365008.124253357](https://hashscan.io/testnet/transaction/0.0.11724186@1796365008.124253357).
+- **First real hire, end to end:** the reference buyer
+  (`0.0.11724263`) paid the scout the 2 HBAR price read from its ENS
+  record,
+  [tx 0.0.11724263@1796365104.792331491](https://hashscan.io/testnet/transaction/0.0.11724263@1796365104.792331491),
+  and received a real LLM brief over live Polymarket evidence. The
+  payment is tagged `self-test` (our own rehearsal buyer); third-party
+  revenue is honestly still zero.
+- **First real treasury swap:** 0.5 HBAR converted to 1.251783 USDC
+  on SaucerSwap through the built V1 router call,
+  [tx 0.0.11724190@1796365133.019506133](https://hashscan.io/testnet/transaction/0.0.11724190@1796365133.019506133).
+  Full go-live record: `docs/evidence/hedera-go-live-2026-12-04.txt`.
+- **ENS registered and resolving.** `scoutandsettle.eth` was
+  registered on Sepolia through ENSv2
+  ([tx 0x56e86244079fdddc339a5b8c3d69a25c68a71318747b985061fd0e1592ef7689](https://sepolia.etherscan.io/tx/0x56e86244079fdddc339a5b8c3d69a25c68a71318747b985061fd0e1592ef7689)),
+  and `scout.scoutandsettle.eth` resolves live through this repo's
+  own discovery module: address plus the `agent.*` capability,
+  endpoint, price and payment records. Record:
+  `docs/evidence/ens-registration-v2-2026-12-04.txt`.
+- **Dashboard deployed live** against the live ENS name
+  (`demoMode: false`), served from the signing host through a
+  reverse tunnel per [DEPLOY.md](DEPLOY.md). The tunnel domain
+  rotates periodically; the current URL is tracked in the team
+  workspace and refreshed in the repo About at submission time.
+- **Also verified live:** Uniswap client (real quote and full
+  Universal Router calldata built; nothing signed or broadcast, see
+  [FEEDBACK.md](FEEDBACK.md)), brief production, hire flow, ledger.
+- **Dry-run mode remains the shipped default** for anyone cloning
+  without keys: hires work end to end, payments are simulated and
+  labelled, and nothing enters the revenue ledger.
+- **Remaining:** the demo video and the event submission
+  (2026-12-06 to 07).
 
 ## AI use disclosure
 

@@ -5,7 +5,6 @@
   },
   "license": "MIT",
   "name": "scout-and-settle",
-  "private": true,
   "scripts": {
     "test:ens": "tsx scripts/check-ens.ts",
     "register:ens": "tsx scripts/register-ens.ts",

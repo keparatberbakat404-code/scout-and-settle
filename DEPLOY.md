@@ -4,7 +4,8 @@ The dashboard is a single Node process (`node:http`, no framework) that
 serves the market UI and the hire API from the same port. Any host that
 can run Node >= 20 and expose one HTTP port can run it: a small VPS, a
 container, or a PaaS with a start command. This document is the runbook;
-the deploy itself is a later, separate step.
+the deployment it describes has been executed (see "Live deployment"
+below).
 
 ## Start command
 
@@ -59,8 +60,12 @@ so the operator can confirm from logs alone which mode a deployment is in.
 
 ## Live deployment (2026-12-04)
 
-The dashboard is live at **https://b4f30fb085baed.app.lhr.life**
-(evidence: `docs/evidence/deploy-2026-12-04.txt`).
+The dashboard went live on 2026-12-04 (evidence:
+`docs/evidence/deploy-2026-12-04.txt`). Its first public domain was
+`b4f30fb085baed.app.lhr.life`; that domain is already retired, because
+the tunnel rotates domains periodically (see the caveat below). The
+current URL is kept in `current-url.txt` in the team workspace, not
+in this file.
 
 Route, per the secrets rule above: the server runs on the team's own
 machine, the only host where the keys file exists, with the live
@@ -74,9 +79,11 @@ was rejected for exactly that reason (a keys-free PaaS copy could only
 run in dry-run mode).
 
 Caveat: anonymous localhost.run domains rotate periodically. The
-current URL is kept in the project STATUS.md; if the demo link ever
-stops answering, restart the tunnel, note the new domain, and update
-the GitHub About website and the submission link to match.
+current URL is kept in `current-url.txt` in the team workspace (a
+watchdog process on the host restarts the server and tunnel and
+rewrites that file on every rotation). If the demo link ever stops
+answering, restart the tunnel, note the new domain, and update the
+GitHub About website and the submission link to match.
 
 ## Verified locally (2026-12-04)
 
