@@ -1,0 +1,40 @@
+SaucerSwap treasury check — 2026-12-04 (live, key-free)
+Command: npm run check:treasury
+
+== SaucerSwap testnet deployment (mirror node) ==
+V1 router: 0.0.19264 (EVM 0x0000000000000000000000000000000000004b40)
+V2 SwapRouter: 0.0.1414040 (EVM 0x0000000000000000000000000000000000159398)
+WHBAR token: 0.0.15058 = Wrapped Hbar (WHBAR), 8 decimals
+target token: 0.0.5449 = USD Coin (USDC), 6 decimals
+== live pool quote ==
+pool reserves: 12855573286882 tinybar WHBAR / 322812718681 target base units
+quote for 0.5 HBAR: expected out 1.251764 USDC (spot base 1255536)
+== dry-run treasury step (scratch log) ==
+scout 0.0.11695960: balance 1000 HBAR
+{
+  "hireId": "check",
+  "saleTxId": null,
+  "saleAmountHbar": "2",
+  "tokenId": "0.0.5449",
+  "tokenSymbol": "USDC",
+  "action": "swap",
+  "mode": "dry-run",
+  "amountHbar": "0.5",
+  "expectedOut": "1.251764",
+  "minOut": "1.239246",
+  "txId": "dry-run:77d45636-8035-4b6f-ae4e-9b98bf73f3fc",
+  "explorerUrl": null,
+  "reasons": [
+    "share: 2500 bps of the 2 HBAR sale = 0.5 HBAR",
+    "live pool quote: 0.5 HBAR -> 1.251764 USDC (min-out 1.239246 after 100 bps slippage protection)",
+    "decision: swap"
+  ],
+  "ts": "2026-12-04T05:37:24.054Z"
+}
+main ledger entries after dry-run step: 0
+
+== unit tests ==
+treasury tests: all passed
+== typecheck ==
+
+(clean)

@@ -1,0 +1,13 @@
+[sanity] ur.integration-tests.eth -> 0x2222222222222222222222222222222222222222
+[sanity] matches ENS docs expectation: true
+
+[vitalik.eth]
+  address:        0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045
+  description:    mi pinxe lo crino tcati
+  url:            https://vitalik.ca
+  avatar:         https://euc.li/vitalik.eth
+  capabilities:   null
+  endpoint:       null
+  price:          null
+  payment chain:  null
+  payment acct:   null

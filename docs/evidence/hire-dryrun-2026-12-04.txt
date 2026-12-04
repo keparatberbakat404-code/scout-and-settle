@@ -1,0 +1,65 @@
+Scout & Settle — hire flow dry run + dashboard smoke test
+Date: 2026-12-04 (WIB) | Mode: dry-run payments (Hedera keys not provisioned yet)
+
+=== A. End-to-end hire via scripts/run-hire-demo.ts (REAL brief: live Polymarket evidence + Packet.ai LLM) ===
+Command: npm run demo:hire -- "Fed rate hike in 2026"
+
+--- hire record (data/hires.json, latest) ---
+{
+  "id": "dbff7943",
+  "ts": "2026-12-03T18:49:23.932Z",
+  "buyer": "demo-buyer (self-test rehearsal)",
+  "buyerAccountId": "external-buyer",
+  "topic": "Fed rate hike in 2026",
+  "priceAmount": "2",
+  "priceAsset": "HBAR",
+  "paymentAccount": "0.0.11695960",
+  "paymentChain": "hedera-testnet",
+  "paymentMode": "dry-run",
+  "paymentStatus": "simulated",
+  "paymentTxId": "dry-run:502fc739-5518-4f0c-8ff2-925b19170f5e",
+  "explorerUrl": null,
+  "source": "self-test",
+  "status": "delivered",
+  "briefId": "2f5e0064-c095-44a5-b975-a4a14d53acde",
+  "briefPath": "data/briefs/dbff7943.md",
+  "generator": "llm"
+}
+
+--- brief artifact (data/briefs/dbff7943.md) ---
+<!-- brief 2f5e0064-c095-44a5-b975-a4a14d53acde | hire dbff7943 | generator llm | model deepseek-ai-deepseek-v4-1-flash-1017 | 2026-12-03T18:48:49.698Z -->
+## The question
+
+This market asks whether there will be “Another Fed rate hike in 2026?” But the resolution rules narrow the question: it resolves **Yes** only if the **upper bound of the target federal funds rate is increased at any point between September 17, 2026 and the completion of the Fed’s December 2026 meeting**, currently scheduled for **December 8 to 9, 2026**, including any hike announced at that December meeting. A change announced at the **September 15 to 16, 2026** FOMC meeting does **not** count. Emergency hikes announced on or after **September 17, 2026** do qualify.
+
+## What the market says
+
+Polymarket is pricing this near-certainty: **Yes 98.6% · No 1.5%**. Reported volume is **$3,024,455.464** and liquidity is **$226,044.905**. The market closes **2026-12-10T04:59:00Z**. On the supplied data, the market strongly favors Yes under the specific resolution window.
+
+## Key evidence
+
+The key evidence is the resolution language itself. The market is not simply asking whether the Fed hikes at any point in 2026; it is tied to an increase in the **upper bound** of the target federal funds rate during the **September 17, 2026 through December 2026 meeting** window. The September 15 to 16, 2026 FOMC decision is explicitly excluded. An emergency hike on or after September 17, 2026 would count. The market may not resolve **No** until the Fed has released its rate decision following the December meeting. The primary resolution source is the official Federal Reserve website, though a consensus of credible reporting may also be used.
+
+## Risks and catalysts
+
+The main risk is rule-timing confusion: the broad title could be read as “any 2026 hike,” while resolution depends on the post-September 17 window and the December meeting. A hike at the September 15 to 16 meeting would not satisfy the market. Catalysts are therefore any emergency rate action on or after September 17, 2026, and the December 8 to 9, 2026 FOMC decision. Resolution-source risk is limited by the stated Fed website primary source and credible-reporting consensus fallback, but timing and interpretation risk remain. The market’s **$226,044.905** liquidity and **$3,024,455.464** volume support the quoted pricing, though no additional market data is provided here.
+
+## Bottom line
+
+Under the supplied rules, the market is pricing a **98.6%** probability of Yes and only **1.5%** for No. The evidence brief should frame the question narrowly: whether the Fed raises the upper bound between September 17, 2026 and the completion of the December 2026 meeting, including any qualifying emergency hike or December decision. Based only on the given market data and resolution rules, the market strongly leans Yes.
+
+Source: https://polymarket.com/market/another-fed-rate-hike-in-2026
+
+=== B. Dashboard smoke test (PORT=4031, DATA_DIR=/tmp/sns-smoke, BRIEF_LLM=off) ===
+GET / -> 200
+GET /api/profile -> price + demoMode:
+ price: {'amount': 2, 'asset': 'HBAR'} | demoMode: True | paymentAccount: 0.0.11695960
+POST /api/hire {buyer: smoke-tester.eth, topic: Bitcoin price in 2026} ->
+ id: 4f6014f9 | status: delivered | source: self-test | payment: dry-run | explorerUrl: None | generator: template
+GET /api/ledger -> entries: 0 (dry-run hires never enter the ledger)
+GET /briefs/4f6014f9 -> 200
+POST /api/hire missing topic -> 400
+
+=== C. Test suites ===
+npm run typecheck: clean
+test:payments, test:brief, test:hire, test:ledger, test:hedera, test:uniswap: all passed

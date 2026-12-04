@@ -1,0 +1,17 @@
+
+> scout-and-settle@0.1.0 check:hedera
+> tsx scripts/check-hedera.ts
+
+network: testnet | keys provisioned: false
+
+[operator] 0.0.11695471
+  evm address:  0xa3cf21fe8c64c4fa28b902b9dc10f1f4974fb19e
+  key type:     ECDSA_SECP256K1
+  balance:      1000 HBAR (100000000000 tinybar)
+  hashscan:     https://hashscan.io/testnet/account/0.0.11695471
+
+[scout] 0.0.11695960
+  evm address:  0x3605f9ee8da34f40b39ccb3a4f1c2c7169a2498d
+  key type:     ECDSA_SECP256K1
+  balance:      1000 HBAR (100000000000 tinybar)
+  hashscan:     https://hashscan.io/testnet/account/0.0.11695960

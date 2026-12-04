@@ -1,0 +1,70 @@
+Scout & Settle — Hedera GO-LIVE evidence (testnet)
+Date: 2026-12-04 ~13:10-13:20 WIB. All transactions on Hedera TESTNET,
+all accounts our own agent accounts. No mainnet, no external
+counterparty, Tama's portal accounts (0.0.11695471 / 0.0.11695960)
+untouched. Key material never printed; keys live only in the local
+mode-600 keys file.
+
+ACCOUNTS (mirror-verified)
+- operator / treasury: 0.0.11724186
+  EVM 0xc5e24B5215fE46235E08226581a9beCB8b896a33
+  created by Tama's portal faucet claims (50 HBAR at first read;
+  five 10-HBAR claims per address had landed)
+- scout agent: 0.0.11724190
+  EVM 0x1712aDE25a93E0E5e89b555C1397Ea34523aa406
+- reference buyer: 0.0.11724263 (created this session, see below)
+
+STEP 1 — FIRST REAL TRANSFER (finalizes the operator hollow account)
+operator -> scout, 1 HBAR, via the Hedera Agent Kit transfer_hbar_tool
+signed with the operator's local key.
+tx:       0.0.11724186@1796365008.124253357
+hashscan: https://hashscan.io/testnet/transaction/0.0.11724186@1796365008.124253357
+mirror:   operator key null -> ECDSA_SECP256K1 (FINALIZED),
+          operator 50 -> 48.99797773 HBAR, scout 50 -> 51 HBAR.
+ledger:   cost / self-test entry (internal move, NOT revenue).
+
+STEP 2 — SCOUT USDC ASSOCIATION (finalizes the scout hollow account)
+scout associates with USDC 0.0.5449 via the Agent Kit
+associate_token_tool, signed with the scout's local key.
+tx:       0.0.11724190@1796365029.551776278
+hashscan: https://hashscan.io/testnet/transaction/0.0.11724190@1796365029.551776278
+mirror:   scout key null -> ECDSA_SECP256K1 (FINALIZED);
+          token associations afterwards include 0.0.5449.
+
+STEP 3 — REFERENCE BUYER CREATION
+Fresh ECDSA keypair generated locally into the keys file (buyer slot);
+account created via the Agent Kit create_account_tool, paid by the
+operator, 5 HBAR initial balance. (First attempt failed on the public
+key encoding: the kit decodes DER, viem stores raw uncompressed; the
+script now hands the kit the SDK's DER encoding and is resumable.)
+tx:       0.0.11724186@1796365071.679022430
+hashscan: https://hashscan.io/testnet/transaction/0.0.11724186@1796365071.679022430
+buyer:    0.0.11724263, ECDSA_SECP256K1, 5 HBAR (mirror-verified).
+ledger:   cost / self-test entry (our own rehearsal account).
+
+STEP 4 — FIRST REAL HIRE (buyer = our reference buyer, self-test)
+Topic "Fed rate hike in 2026", price 2 HBAR from the profile record.
+payment tx: 0.0.11724263@1796365104.792331491
+hashscan:   https://hashscan.io/testnet/transaction/0.0.11724263@1796365104.792331491
+mirror:     SUCCESS; buyer -2.00202227 HBAR, scout +2 HBAR exactly.
+hire:       id 5781f933, status delivered, brief generator = llm
+            (live Polymarket evidence), tagged self-test in code.
+ledger:     revenue / self-test entry (never counted as third-party).
+
+STEP 5 — FIRST REAL TREASURY SWAP (SaucerSwap, on-Hedera DeFi action)
+25% of the 2 HBAR sale = 0.5 HBAR -> USDC 0.0.5449 via the SaucerSwap
+V1 router 0.0.19264 (SDK contract call signed by the scout; live pool
+quote 1.251783 USDC, min-out 1.239265 after 100 bps protection).
+tx:       0.0.11724190@1796365133.019506133
+hashscan: https://hashscan.io/testnet/transaction/0.0.11724190@1796365133.019506133
+mirror:   SUCCESS; scout token balance for 0.0.5449 afterwards is
+          exactly 1,251,783 base units = 1.251783 USDC.
+ledger:   cost / self-test entry with the HashScan link;
+          treasury log records the decision and its reasons.
+
+FINAL STATE (mirror, after all steps)
+- operator 0.0.11724186: ECDSA_SECP256K1, 42.98683496 HBAR
+- scout    0.0.11724190: ECDSA_SECP256K1, 51.24130623 HBAR + 1.251783 USDC
+- buyer    0.0.11724263: ECDSA_SECP256K1, ~2.998 HBAR
+- ledger third-party revenue entries: 0 (correct: no external buyer yet)
+- typecheck clean; all 7 test suites pass.

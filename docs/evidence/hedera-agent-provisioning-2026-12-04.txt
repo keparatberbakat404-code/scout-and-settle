@@ -1,0 +1,81 @@
+Hedera agent-wallet provisioning — Scout & Settle
+Date: 2026-12-04 (~13:05 WIB / 06:05 UTC)
+Decision (Kozo, 2026-12-04): Tama's portal account keys NEVER leave his
+portal and are never requested, pasted, or read by us. The app instead
+signs with FRESH agent-wallet keypairs generated locally, the same model
+as our other agent wallets.
+
+KEY GENERATION (local, offline cryptography)
+- Tool: viem (repo dependency), generatePrivateKey + privateKeyToAccount,
+  run as a one-off script that was deleted after use (never committed).
+- Output file: /home/hatch/workspace/ethglobal-agentic-markets/hedera-keys.json
+  (mode 600, OUTSIDE the repo tree; parent dir is not a git repo).
+  Contents per account: ECDSA_SECP256K1 raw private key (hex), public key,
+  EVM address. No key material appears in this evidence, in logs, or in
+  any commit.
+- operator / treasury EVM alias: 0xc5e24B5215fE46235E08226581a9beCB8b896a33
+- scout agent       EVM alias: 0x1712aDE25a93E0E5e89b555C1397Ea34523aa406
+
+PRE-CREATION MIRROR CHECK (testnet mirror node, 2026-12-04)
+- GET /api/v1/accounts/0xc5e24B...96a33  -> HTTP 404 (no account yet)
+- GET /api/v1/accounts/0x1712aD...aa406  -> HTTP 404 (no account yet)
+Both accounts must still be created on-chain (see faucet findings).
+
+FAUCET ROUTE FINDINGS (official Hedera docs, read 2026-12-04)
+- Web faucet (docs.hedera.com/learn/getting-started/testnet-faucet):
+  entering an EVM wallet address and claiming auto-creates a testnet
+  account aliased to that address with 100 testnet HBAR, no portal
+  account needed. BUT it is an interactive browser flow on
+  portal.hedera.com (the Faucet API doc contrasts itself as the route
+  with "no browser, no reCAPTCHA", i.e. the web flow has both). This
+  session cannot operate a live browser, so the claim itself is a
+  2-minute step for Tama in his own signed-in session.
+- Faucet API (docs.hedera.com/learn/getting-started/faucet-api):
+  POST /api/disbursement/cli, up to 100 HBAR, accepts an EVM address —
+  but requires a Hedera Portal Personal Access Token (PAT). A PAT is a
+  credential of Tama's portal account; per the standing rule we do not
+  request it and do not sign in to his portal. Route not used.
+- Docs caveat that applies to us: a faucet-created account starts as a
+  HOLLOW account (ID + alias, no key on record). It can receive HBAR
+  immediately; it becomes a full account the first time it pays fees
+  for a transaction signed with the ECDSA key behind the alias, which
+  is exactly the local key we generated. No extra step needed beyond
+  the app's first signed transaction (later wiring session).
+- Fallback if the web faucet misbehaves: any HBAR transfer to an EVM
+  alias auto-creates the account the same way, so Tama can instead
+  send e.g. 10 HBAR from either of his portal accounts (1000 HBAR
+  each) to each alias.
+
+APP WIRING DONE IN THIS SESSION
+- src/hedera/accounts.ts: registry now holds the agent accounts
+  (accountId null until created, EVM aliases recorded); Tama's portal
+  accounts moved to TAMA_PORTAL_ACCOUNTS, documented as his personal
+  accounts, unused by the app. loadHederaConfig resolves key presence
+  and recorded account IDs from HEDERA_KEYS_FILE (a set-but-unreadable
+  path throws loudly); legacy *_PRIVATE_KEY env presence kept as a
+  fallback. .env.example, demo profile payment account (falls back to
+  the EVM alias), check-hedera and check-treasury scripts updated.
+- test/hedera.test.ts updated to the new registry + keys-file logic.
+
+VERIFICATION RUNS (2026-12-04, after the wiring)
+- npm run typecheck: clean.
+- All 7 unit suites pass: hedera, payments, brief, hire, ledger,
+  uniswap, treasury.
+- HEDERA_KEYS_FILE=<keys file> npm run check:hedera:
+    network: testnet | keys provisioned: true
+    [operator] 0xc5e24B...96a33  status: not created on-chain yet (404)
+    [scout]    0x1712aD...aa406  status: not created on-chain yet (404)
+- npm run check:hedera -- 0.0.11695471 0.0.11695960 (read-path
+  regression check against Tama's portal accounts):
+    both ECDSA_SECP256K1, 1000 HBAR each, HashScan links printed.
+- npm run demo:hire (dry mode, unchanged operating mode): hire
+  delivered end to end, price 2 HBAR read from the profile record,
+  ledger stayed at 0 entries, treasury step dry-run labelled.
+- No funds were moved between any accounts in this session.
+
+REMAINING STEP (Tama, ~2 minutes, his portal session only)
+Claim the web faucet twice, once per EVM alias above (full addresses
+in PROVISIONING.md in the parent workspace dir). After that, Kozo
+verifies both accounts on the mirror node, records the assigned
+0.0.x IDs into the keys file + registry, and the signing-layer
+wiring session can start.

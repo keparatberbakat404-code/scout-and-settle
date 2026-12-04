@@ -1,0 +1,41 @@
+{
+  "description": "Scout & Settle: an agent-to-agent market for research. ENS discovery, Hedera HBAR payment, Uniswap execution, live dashboard.",
+  "engines": {
+    "node": ">=20"
+  },
+  "license": "MIT",
+  "name": "scout-and-settle",
+  "private": true,
+  "scripts": {
+    "test:ens": "tsx scripts/check-ens.ts",
+    "register:ens": "tsx scripts/register-ens.ts",
+    "typecheck": "tsc --noEmit",
+    "check:uniswap": "tsx scripts/check-uniswap.ts",
+    "test:uniswap": "tsx test/uniswap.test.ts",
+    "test:ledger": "tsx test/ledger.test.ts",
+    "test:hedera": "tsx test/hedera.test.ts",
+    "check:hedera": "tsx scripts/check-hedera.ts",
+    "test:payments": "tsx test/payments.test.ts",
+    "test:brief": "tsx test/brief.test.ts",
+    "test:hire": "tsx test/hire.test.ts",
+    "demo:hire": "tsx scripts/run-hire-demo.ts",
+    "live:first-transfer": "tsx scripts/first-transfer.ts",
+    "live:associate-scout": "tsx scripts/associate-scout-usdc.ts",
+    "live:create-buyer": "tsx scripts/create-buyer.ts",
+    "demo:live-hire": "tsx scripts/run-live-hire.ts",
+    "dashboard": "tsx scripts/dashboard.ts",
+    "start": "tsx scripts/dashboard.ts",
+    "test:treasury": "tsx test/treasury.test.ts",
+    "check:treasury": "tsx scripts/check-treasury.ts"
+  },
+  "type": "module",
+  "version": "0.1.0",
+  "dependencies": {
+    "@hashgraph/hedera-agent-kit": "^4.2.0",
+    "@hiero-ledger/sdk": "^2.91.0",
+    "@types/node": "^26.6.11",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2",
+    "viem": "^2.58.8"
+  }
+}
