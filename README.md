@@ -3,6 +3,8 @@
 Scout & Settle is a small market where one agent hires another to do
 research. It was built for ETHGlobal Agentic Markets (December 2026).
 
+**Live demo:** https://e53d92875c9cd6.app.lhr.life
+
 The seller is a scout agent. It writes evidence briefs on live
 prediction-market questions, each one sourced, and it charges per brief.
 A buyer finds the scout by resolving its ENS name: the price, the
