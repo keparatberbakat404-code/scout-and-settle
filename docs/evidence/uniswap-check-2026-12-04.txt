@@ -1,10 +1,10 @@
-Uniswap Trading API live check, 2026-12-03T17:23:50.579Z
+Uniswap Trading API live check, 2026-12-05T21:11:29.802Z
 swapper: 0xde824722D4515661824727D3e457419d95d842A2
 check_approval WETH: approval REQUIRED (tx returned), cancel null
 quote routing: CLASSIC
-quote route: [v3] 100.00% = [0.01%] 0xc7bBeC68d12a0d1830360F8Ec58fA599bA1b0e9b
+quote route: [v3] 100.00% = [0.3%] 0x4e68Ccd3E89f51C3074ca5072bbAC773960dFa36
 quote input: 10000000000000000 0x0000000000000000000000000000000000000000
-quote output: 16118247 0xdAC17F958D2ee523a2206206994597C13D831ec7
-quote priceImpact: 0.01, gasFeeUSD: 0.28197738628015484
+quote output: 13299835 0xdAC17F958D2ee523a2206206994597C13D831ec7
+quote priceImpact: 0.3, gasFeeUSD: 0.05810614658532413
 swap calldata built: to 0x23617e59A5925b2A4Bf75d73ff6711cD0b29De85, chainId 1, value 0x2386f26fc10000
 no transaction was signed or broadcast
