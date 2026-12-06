@@ -1,19 +1,39 @@
 # Scout & Settle
 
-An agent-to-agent market for research, built for **ETHGlobal Agentic
-Markets** (December 2026). A **scout agent** produces sourced evidence
-briefs on live prediction-market questions and offers them for hire. A
-**buyer** discovers the scout through its **ENS** name and text records,
-pays per brief in **HBAR** on Hedera, receives the brief, and can act on
-it with a real swap through the **Uniswap Trading API**. After each sale
-the scout runs a treasury step on Hedera itself, converting part of its
-HBAR earnings into a stable HTS token on **SaucerSwap**. A live dashboard
-shows the whole loop as it happens: ENS resolution, payment, brief,
-treasury decision, and the running revenue/cost ledger.
+Scout & Settle is a small market where one agent hires another to do
+research. It was built for ETHGlobal Agentic Markets (December 2026).
 
-Partner tracks targeted (the event cap is three): **Hedera** (Most
-Profitable Agent + Smartest DeFi Agent), **ENS** (Best Integration of AI
-Agents with ENSv2), **Uniswap** (Build with Uniswap).
+The seller is a scout agent. It writes evidence briefs on live
+prediction-market questions, each one sourced, and it charges per brief.
+A buyer finds the scout by resolving its ENS name: the price, the
+endpoint, and the payment account all sit in ENS text records, so the
+buyer side hard-codes none of it. The buyer pays in HBAR on Hedera,
+gets the brief back, and can turn it into a swap through the Uniswap
+Trading API. After a sale, the scout also moves part of what it earned
+into a stable HTS token on SaucerSwap, a treasury step it runs on
+Hedera itself.
+
+The dashboard shows all of this as it happens: the ENS lookup, the
+payment, the brief, and the running revenue and cost ledger. The
+treasury swap lands in the ledger too, with its HashScan link.
+
+Partner tracks targeted (the event cap is three): Hedera (Most
+Profitable Agent + Smartest DeFi Agent), ENS (Best Integration of AI
+Agents with ENSv2), Uniswap (Build with Uniswap).
+
+## Showcase
+
+Screenshots of the live dashboard, captured 2026-12-05 from the running
+app serving the live ENS profile (demoMode off, real ledger data):
+
+| | |
+|---|---|
+| ![Full dashboard](docs/showcase/dashboard-full.png) | ![Live ENS profile card](docs/showcase/dashboard-profile.png) |
+| ![Ledger with HashScan links](docs/showcase/dashboard-ledger.png) | ![A delivered research brief](docs/showcase/dashboard-brief.png) |
+
+The ledger shot shows the four real go-live entries with their HashScan
+transaction links; every entry is labelled self-test, and third-party
+revenue is honestly zero so far.
 
 ## Quick start
 
@@ -74,15 +94,15 @@ then restart. Deployment runbook: [DEPLOY.md](DEPLOY.md).
   5. produces the brief (live Polymarket
      evidence, LLM-written, template fallback)
   6. delivers the brief                   -> 7. reads the brief, forms a position
-  8. treasury step: converts part of           8. executes a swap via the Uniswap
-     earnings on Hedera (SaucerSwap)            Trading API
+  8. treasury step: converts part of           8. builds a swap via the Uniswap
+     earnings on Hedera (SaucerSwap)            Trading API (calldata, ready to sign)
   9. every real earn/spend event -> ledger
      (HashScan links)
 ```
 
 | Folder | Responsibility |
 |---|---|
-| `src/ens/` | ENS discovery through the Universal Resolver (viem): address + capability/payment text records. The single source of truth for "who is this agent and how do I pay it". |
+| `src/ens/` | ENS discovery through the Universal Resolver (viem): address + capability/payment text records. The hire flow and the dashboard both read "who is this agent and how do I pay it" from these records, nowhere else. |
 | `src/hedera/` | Per-agent accounts and config, the payment gateway, mirror-node payment verification, and the SaucerSwap treasury tool. |
 | `src/uniswap/` | Uniswap Trading API client: check_approval → quote → swap. |
 | `src/agents/` | Brief production: live Polymarket evidence fetch + LLM/template brief writer. |
@@ -129,7 +149,7 @@ Hedera tracks; revenue must be genuinely third-party):
   brief. Our reference buyer exists for rehearsal only, its payments are
   tagged `self-test`, and only `third-party` revenue is claimed for the
   track. The dashboard's ledger panel shows the third-party subset
-  separately, so the claim is auditable at a glance.
+  separately, so anyone can check the claim against the ledger itself.
 
 ## Integration pointers (exact files and functions)
 
