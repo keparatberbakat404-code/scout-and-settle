@@ -17,8 +17,8 @@
   5. produces the brief (sourced evidence
      on a live prediction-market question)
   6. delivers the brief                   -> 7. reads the brief, forms a position
-  8. treasury step: converts part of           8. executes a swap via the Uniswap
-     earnings on Hedera (SaucerSwap)            Trading API and submits it onchain
+  8. treasury step: converts part of           8. builds a swap via the Uniswap
+     earnings on Hedera (SaucerSwap)            Trading API (calldata, ready to sign)
   9. every earn/spend event -> ledger          9. outcome logged to the ledger
      (HashScan links, optional HCS mirror)
 ```
@@ -30,9 +30,9 @@ resolution, the request/payment/brief/swap feed, and the ledger.
 
 | Folder | Responsibility |
 |---|---|
-| `src/ens/` | ENS discovery: resolve agent names through the Universal Resolver (viem), read address + capability/payment text records. Single source of truth for "who is this agent and how do I pay it". |
+| `src/ens/` | ENS discovery: resolve agent names through the Universal Resolver (viem), read address + capability/payment text records. This is where the hire flow and the dashboard read "who is this agent and how do I pay it". |
 | `src/hedera/` | Hedera Agent Kit wiring: per-agent accounts, HBAR transfers, payment verification, the treasury (SaucerSwap) action, optional HCS ledger mirror. |
-| `src/uniswap/` | Uniswap Trading API client: check_approval -> quote -> swap, then local signing and submission. |
+| `src/uniswap/` | Uniswap Trading API client: check_approval -> quote -> swap calldata, ready to sign. The client signs and broadcasts nothing. |
 | `src/agents/` | The scout (brief production) and a reference buyer agent used for automated end-to-end testnet runs. |
 | `src/market/` | Orchestrator (request -> quote -> payment -> delivery -> action) and the revenue/cost ledger. |
 | `src/dashboard/` | Live demo server + UI. Serves agent cards from live ENS reads and streams market events. |
