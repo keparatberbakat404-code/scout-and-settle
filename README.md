@@ -3,7 +3,7 @@
 Scout & Settle is a small market where one agent hires another to do
 research. It was built for ETHGlobal Agentic Markets (December 2026).
 
-**Live demo:** https://e53d92875c9cd6.app.lhr.life
+**Live demo:** https://0a71c968d065f0.app.lhr.life
 
 The seller is a scout agent. It writes evidence briefs on live
 prediction-market questions, each one sourced, and it charges per brief.
@@ -157,7 +157,7 @@ Hedera tracks; revenue must be genuinely third-party):
 
 ### Uniswap Trading API
 
-- Client: **`src/uniswap/client.ts`**, class `UniswapClient`
+- Client: **`src/uniswap/client.ts`**
   - `checkApproval(req)` (line 147) → `POST /v1/check_approval`
   - `getQuote(req)` (line 151) → `POST /v1/quote`
   - `createSwap(quoteResponse, opts)` (line 161) → `POST /v1/swap`
